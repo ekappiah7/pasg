@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ──────────────────────────────
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.role
+          in ['admin'];
+    }
+
+    function isPastorOrAbove() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.role
+          in ['admin', 'pastor'];
+    }
+
+    function isDeptHeadOrAbove() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.role
+          in ['admin', 'pastor', 'department_head'];
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // ── profiles ──────────────────────────────────────
+    match /profiles/{userId} {
+      allow read:   if isAuthenticated();
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow update: if isOwner(userId) || isPastorOrAbove();
+      allow delete: if isAdmin();
+    }
+
+    // ── transactions (offerings/tithes) ───────────────
+    match /transactions/{txId} {
+      allow read:   if isAuthenticated();
+      allow create: if isDeptHeadOrAbove();
+      allow update: if isPastorOrAbove();
+      allow delete: if isAdmin();
+    }
+
+    // ── departments ───────────────────────────────────
+    match /departments/{deptId} {
+      allow read:   if isAuthenticated();
+      allow write:  if isPastorOrAbove();
+    }
+
+    // ── events ────────────────────────────────────────
+    match /events/{eventId} {
+      allow read:   if isAuthenticated();
+      allow create: if isDeptHeadOrAbove();
+      allow update: if isDeptHeadOrAbove();
+      allow delete: if isPastorOrAbove();
+    }
+
+    // ── attendance ────────────────────────────────────
+    match /attendance/{attId} {
+      allow read:   if isAuthenticated();
+      allow create: if isDeptHeadOrAbove();
+      allow delete: if isDeptHeadOrAbove();
+    }
+
+    // ── galleryAlbums ─────────────────────────────────
+    match /galleryAlbums/{albumId} {
+      allow read:   if isAuthenticated() || resource.data.isPublic == true;
+      allow create: if isPastorOrAbove();
+      allow update: if isPastorOrAbove();
+      allow delete: if isAdmin();
+    }
+
+    // ── galleryPhotos ─────────────────────────────────
+    match /galleryPhotos/{photoId} {
+      allow read:   if isAuthenticated() ||
+        get(/databases/$(database)/documents/galleryAlbums/$(resource.data.albumId)).data.isPublic == true;
+      allow create: if isPastorOrAbove();
+      allow delete: if isPastorOrAbove();
+    }
+
+    // ── expenses ──────────────────────────────────────
+    match /expenses/{expId} {
+      allow read:   if isAuthenticated();
+      allow create: if isDeptHeadOrAbove();
+      allow update: if isPastorOrAbove();
+      allow delete: if isAdmin();
+    }
+
+    // ── prayerRequests ────────────────────────────────
+    match /prayerRequests/{reqId} {
+      allow read:   if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isDeptHeadOrAbove();
+      allow delete: if isPastorOrAbove();
+    }
+
+    // ── sermons ───────────────────────────────────────
+    match /sermons/{sermonId} {
+      allow read:   if isAuthenticated();
+      allow create: if isDeptHeadOrAbove();
+      allow update: if isDeptHeadOrAbove();
+      allow delete: if isPastorOrAbove();
+    }
+
+    // ── pledges ───────────────────────────────────────
+    match /pledges/{pledgeId} {
+      allow read:   if isAuthenticated();
+      allow create: if isDeptHeadOrAbove();
+      allow update: if isDeptHeadOrAbove();
+      allow delete: if isAdmin();
+    }
+  }
+}

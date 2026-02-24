@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery — Praise Sanctuary AG</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<script type="module">
+  import { initializeApp }    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, getDocs, query, where, orderBy, doc, getDoc }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // ⬇ Same config as firebase-init.js
+  const firebaseConfig = {
+    apiKey:            "YOUR_API_KEY",
+    authDomain:        "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId:         "YOUR_PROJECT_ID",
+    storageBucket:     "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId:             "YOUR_APP_ID"
+  };
+
+  const app  = initializeApp(firebaseConfig);
+  const fsDb = getFirestore(app);
+
+  window.loadPublicAlbums = async () => {
+    const q    = query(collection(fsDb,'galleryAlbums'), where('isPublic','==',true), orderBy('createdAt','desc'));
+    const snap = await getDocs(q);
+    return snap.docs.map(d => ({ id:d.id, ...d.data() }));
+  };
+
+  window.loadAlbumPhotos = async (albumId) => {
+    const q    = query(collection(fsDb,'galleryPhotos'), where('albumId','==',albumId), orderBy('createdAt','asc'));
+    const snap = await getDocs(q);
+    return snap.docs.map(d => ({ id:d.id, ...d.data() }));
+  };
+
+  // Kick off after module loads
+  document.addEventListener('DOMContentLoaded', initGallery);
+</script>
+<style>
+  :root{--maroon:#6B1A1A;--gold:#C9872A;--navy:#0F1F2E;--cream:#FAFAF7;--gray-500:#6B7280;--gray-100:#F3F4F6;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:#374151;}
+  header{background:var(--maroon);padding:20px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+  .brand{display:flex;align-items:center;gap:14px;}
+  .cross{font-size:28px;color:var(--gold);}
+  .brand-text h1{font-family:'Cormorant Garamond',serif;font-size:22px;color:white;font-weight:700;line-height:1.2;}
+  .brand-text p{font-size:12px;color:rgba(255,255,255,0.5);}
+  .header-btn{padding:8px 18px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:white;border:none;}
+  .hero{background:linear-gradient(135deg,var(--navy),var(--maroon));padding:50px 40px;text-align:center;position:relative;overflow:hidden;}
+  .hero::before{content:'📷';position:absolute;right:40px;top:50%;transform:translateY(-50%);font-size:120px;opacity:0.06;}
+  .hero h2{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:700;color:white;margin-bottom:8px;}
+  .hero p{color:rgba(255,255,255,0.6);font-size:16px;}
+  .filter-bar{padding:16px 40px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:white;border-bottom:1px solid var(--gray-100);position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+  .filter-btn{padding:7px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid #E5E7EB;background:white;color:#374151;transition:all 0.15s;}
+  .filter-btn.active,.filter-btn:hover{background:var(--maroon);color:white;border-color:var(--maroon);}
+  .container{padding:32px 40px;max-width:1400px;margin:0 auto;}
+  .albums-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;}
+  .album-card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);cursor:pointer;transition:all 0.2s;border:1px solid #E5E7EB;}
+  .album-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,0.12);}
+  .album-cover{height:200px;background:linear-gradient(135deg,var(--navy),var(--maroon));display:flex;align-items:center;justify-content:center;font-size:70px;position:relative;overflow:hidden;}
+  .album-cover img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+  .album-info{padding:16px;}
+  .album-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--navy);margin-bottom:8px;}
+  .album-meta{display:flex;align-items:center;justify-content:space-between;}
+  .cat-badge{font-size:12px;background:rgba(107,26,26,0.1);color:var(--maroon);padding:3px 10px;border-radius:20px;font-weight:600;}
+  .date-text{font-size:12px;color:var(--gray-500);}
+  /* Modal */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:900;overflow-y:auto;}
+  .modal-bg.open{display:block;}
+  .modal-inner{background:var(--cream);max-width:1080px;margin:40px auto;border-radius:16px;overflow:hidden;}
+  .modal-head{background:var(--maroon);padding:22px 30px;display:flex;align-items:center;justify-content:space-between;}
+  .modal-head h3{font-family:'Cormorant Garamond',serif;font-size:24px;color:white;font-weight:700;}
+  .modal-close{color:rgba(255,255,255,0.7);font-size:24px;cursor:pointer;background:none;border:none;}
+  .modal-body{padding:28px;}
+  .photos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;}
+  .photo-item{aspect-ratio:1;border-radius:8px;overflow:hidden;cursor:pointer;position:relative;}
+  .photo-item img{width:100%;height:100%;object-fit:cover;transition:transform 0.3s;}
+  .photo-item:hover img{transform:scale(1.05);}
+  /* Lightbox */
+  .lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:1000;flex-direction:column;align-items:center;justify-content:center;}
+  .lb.open{display:flex;}
+  .lb-close{position:absolute;top:20px;right:24px;color:white;font-size:32px;cursor:pointer;background:none;border:none;opacity:0.7;}
+  .lb img{max-width:92vw;max-height:85vh;object-fit:contain;border-radius:8px;}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.15);color:white;font-size:28px;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;transition:all 0.2s;}
+  .lb-nav:hover{background:rgba(255,255,255,0.3);}
+  .lb-prev{left:20px;} .lb-next{right:20px;}
+  .lb-counter{position:absolute;bottom:20px;color:rgba(255,255,255,0.5);font-size:13px;font-family:monospace;}
+  .loading-wrap{text-align:center;padding:80px;color:var(--gray-500);}
+  .loading-cross{font-size:40px;animation:pulse 1.5s ease-in-out infinite;display:block;margin-bottom:12px;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  footer{text-align:center;padding:40px;background:var(--navy);color:rgba(255,255,255,0.5);font-size:13px;margin-top:60px;line-height:2;}
+  footer strong{color:var(--gold);}
+  @media(max-width:768px){header,.container,.filter-bar{padding-left:20px;padding-right:20px;}.hero{padding:36px 20px;}.hero h2{font-size:28px;}.modal-inner{margin:0;border-radius:0;}.lb-nav{display:none;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="cross">✦</div>
+    <div class="brand-text">
+      <h1>Praise Sanctuary AG</h1>
+      <p>Kwamo, Israel, Praise Sanctuary Road, Ghana</p>
+    </div>
+  </div>
+  <a href="index.html" class="header-btn">✦ Staff Portal</a>
+</header>
+
+<div class="hero">
+  <h2>Church Gallery</h2>
+  <p>Capturing moments of worship, fellowship, and community</p>
+</div>
+
+<div class="filter-bar" id="filter-bar">
+  <span style="font-size:13px;color:var(--gray-500);font-weight:600">Filter:</span>
+  <button class="filter-btn active" onclick="filterAlbums('',this)">All</button>
+  <button class="filter-btn" onclick="filterAlbums('Sunday Service',this)">Sunday Service</button>
+  <button class="filter-btn" onclick="filterAlbums('Special Events',this)">Special Events</button>
+  <button class="filter-btn" onclick="filterAlbums('Conferences',this)">Conferences</button>
+  <button class="filter-btn" onclick="filterAlbums('Outreach',this)">Outreach</button>
+  <button class="filter-btn" onclick="filterAlbums('Youth',this)">Youth</button>
+  <button class="filter-btn" onclick="filterAlbums('Children',this)">Children</button>
+</div>
+
+<div class="container">
+  <div id="gallery-content">
+    <div class="loading-wrap"><span class="loading-cross">✦</span>Loading gallery…</div>
+  </div>
+</div>
+
+<!-- Album modal -->
+<div class="modal-bg" id="album-modal">
+  <div class="modal-inner">
+    <div class="modal-head">
+      <h3 id="modal-title">Album</h3>
+      <button class="modal-close" onclick="closeAlbumModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <div class="loading-wrap"><span class="loading-cross">✦</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lb" id="lb">
+  <button class="lb-close" onclick="closeLb()">✕</button>
+  <button class="lb-nav lb-prev" onclick="lbNav(-1)">‹</button>
+  <img id="lb-img" src="" alt="">
+  <button class="lb-nav lb-next" onclick="lbNav(1)">›</button>
+  <div class="lb-counter" id="lb-counter"></div>
+</div>
+
+<footer>
+  <strong>Praise Sanctuary AG</strong> · Assemblies of God<br>
+  Kwamo, Israel, Praise Sanctuary Road, Ghana<br>
+  MTN MoMo: <strong>0546452288</strong> · Assemblies of God Praise Sanctuary
+</footer>
+
+<script>
+  let allAlbums   = [];
+  let curPhotos   = [];
+  let lbIndex     = 0;
+
+  function fmtDate(str){ if(!str) return ''; try{ return new Date(str).toLocaleDateString('en-GH',{day:'numeric',month:'long',year:'numeric'}); }catch{return '';}}
+
+  async function initGallery(){
+    try {
+      allAlbums = await window.loadPublicAlbums();
+      renderAlbums(allAlbums);
+    } catch(e){
+      document.getElementById('gallery-content').innerHTML =
+        `<div class="loading-wrap"><div style="font-size:48px;margin-bottom:16px">📷</div><p>Gallery unavailable. Please try again later.</p></div>`;
+    }
+  }
+
+  function renderAlbums(albums){
+    const c = document.getElementById('gallery-content');
+    if(!albums.length){
+      c.innerHTML = `<div class="loading-wrap"><div style="font-size:56px;opacity:0.4;margin-bottom:16px">📷</div><h3 style="font-family:'Cormorant Garamond',serif;color:#374151">No Albums Yet</h3><p>Photos will appear here once uploaded.</p></div>`;
+      return;
+    }
+    c.innerHTML = `<div class="albums-grid">${albums.map(a=>`
+      <div class="album-card" onclick="openAlbum('${a.id}','${a.title.replace(/'/g,"\\'")}')">
+        <div class="album-cover">${a.coverImage?`<img src="${a.coverImage}" alt="${a.title}" loading="lazy">`:'📷'}</div>
+        <div class="album-info">
+          <div class="album-title">${a.title}</div>
+          ${a.description?`<p style="font-size:13px;color:#6B7280;margin-bottom:8px;line-height:1.5">${a.description}</p>`:''}
+          <div class="album-meta">
+            <span class="cat-badge">${a.category}</span>
+            <span class="date-text">${fmtDate(a.eventDate||a.createdAt)}</span>
+          </div>
+        </div>
+      </div>`).join('')}</div>
+      <p style="text-align:center;margin-top:36px;font-size:14px;color:#9CA3AF">${albums.length} album${albums.length!==1?'s':''} · Praise Sanctuary AG</p>`;
+  }
+
+  function filterAlbums(cat, btn){
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAlbums(cat ? allAlbums.filter(a=>a.category===cat) : allAlbums);
+  }
+
+  async function openAlbum(id, title){
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = '<div class="loading-wrap"><span class="loading-cross">✦</span></div>';
+    document.getElementById('album-modal').classList.add('open');
+    document.body.style.overflow='hidden';
+
+    curPhotos = await window.loadAlbumPhotos(id);
+
+    document.getElementById('modal-body').innerHTML = curPhotos.length===0
+      ? `<div style="text-align:center;padding:60px;color:#6B7280"><div style="font-size:48px;margin-bottom:12px">📭</div><p>No photos in this album yet.</p></div>`
+      : `<p style="color:#6B7280;font-size:14px;margin-bottom:16px">${curPhotos.length} photo${curPhotos.length!==1?'s':''}</p>
+         <div class="photos-grid">${curPhotos.map((p,i)=>`
+           <div class="photo-item" onclick="openLb(${i})">
+             <img src="${p.url}" alt="${p.caption||''}" loading="lazy">
+           </div>`).join('')}</div>`;
+  }
+
+  function closeAlbumModal(){ document.getElementById('album-modal').classList.remove('open'); document.body.style.overflow=''; }
+
+  function openLb(i){ lbIndex=i; updateLb(); document.getElementById('lb').classList.add('open'); document.body.style.overflow='hidden'; }
+  function closeLb(){ document.getElementById('lb').classList.remove('open'); }
+  function updateLb(){
+    const p=curPhotos[lbIndex];
+    if(!p) return;
+    document.getElementById('lb-img').src=p.url;
+    document.getElementById('lb-counter').textContent=`${lbIndex+1} / ${curPhotos.length}`;
+  }
+  function lbNav(d){ lbIndex=(lbIndex+d+curPhotos.length)%curPhotos.length; updateLb(); }
+
+  document.addEventListener('keydown',e=>{
+    const lb=document.getElementById('lb');
+    if(lb.classList.contains('open')){ if(e.key==='ArrowRight') lbNav(1); if(e.key==='ArrowLeft') lbNav(-1); if(e.key==='Escape') closeLb(); }
+    if(document.getElementById('album-modal').classList.contains('open')&&e.key==='Escape') closeAlbumModal();
+  });
+</script>
+</body>
+</html>

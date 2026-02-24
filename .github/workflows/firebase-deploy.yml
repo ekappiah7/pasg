@@ -1,0 +1,45 @@
+name: 🔥 Deploy to Firebase Hosting
+
+# ─────────────────────────────────────────────────────────────────────
+#  TRIGGERS
+#  • Push to 'main'  →  deploys to PRODUCTION  (your live URL)
+#  • Pull Request    →  deploys a PREVIEW URL  (review before merging)
+# ─────────────────────────────────────────────────────────────────────
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: 🚀 Deploy to Firebase
+    runs-on: ubuntu-latest
+
+    steps:
+      # ── 1. Pull the latest code ──────────────────────────────────
+      - name: ⬇️ Checkout code
+        uses: actions/checkout@v4
+
+      # ── 2. Deploy HTML/CSS/JS to Firebase Hosting ───────────────
+      #   Push to main  → live production URL
+      #   Pull request  → unique preview URL posted as PR comment
+      - name: 🔥 Deploy Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          channelId: live
+
+      # ── 3. Deploy Firestore rules, indexes, and Storage rules ────
+      - name: 📋 Deploy Firestore & Storage Rules
+        run: |
+          npm install -g firebase-tools
+          firebase deploy \
+            --only firestore:rules,firestore:indexes,storage \
+            --project ${{ secrets.FIREBASE_PROJECT_ID }} \
+            --token "${{ secrets.FIREBASE_TOKEN }}" \
+            --non-interactive

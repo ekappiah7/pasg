@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="80" fill="#6B1A1A"/>
+  <text x="256" y="340" text-anchor="middle" font-size="260" fill="#C9872A" font-family="serif">✦</text>
+  <text x="256" y="480" text-anchor="middle" font-size="52" fill="rgba(255,255,255,0.6)" font-family="sans-serif" font-weight="600">PSAG</text>
+</svg>

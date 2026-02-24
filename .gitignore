@@ -1,0 +1,29 @@
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+storage-debug.log
+ui-debug.log
+
+# Service account key (NEVER commit this!)
+*-service-account*.json
+service-account.json
+serviceAccount.json
+
+# Node
+node_modules/
+npm-debug.log
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+
+# Editor
+.vscode/
+.idea/
+*.suo
+
+# Temp
+*.log
+*.tmp
