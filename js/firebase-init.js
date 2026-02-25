@@ -51,12 +51,12 @@ import {
 //  Firebase Console → Project Settings → Your apps → Web app
 // ─────────────────────────────────────────────────────
 const firebaseConfig = {
-  apiKey:            "YOUR_API_KEY",
-  authDomain:        "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId:         "YOUR_PROJECT_ID",
-  storageBucket:     "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId:             "YOUR_APP_ID"
+  apiKey: "AIzaSyDJSAKmcHF5X73gq1LypDyeGhjSR15Sfe4",
+  authDomain: "psag-online.firebaseapp.com",
+  projectId: "psag-online",
+  storageBucket: "psag-online.firebasestorage.app",
+  messagingSenderId: "261071972290",
+  appId: "1:261071972290:web:92a515ba15f6f3310d185b"
 };
 // ─────────────────────────────────────────────────────
 
