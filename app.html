@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praise Sanctuary AG — Church Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6B1A1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Praise Sanctuary">
+<link rel="stylesheet" href="styles/main.css">
+<link rel="stylesheet" href="styles/auth.css">
+
+<!-- Firebase SDK — loaded as ES Module first, exposes globals -->
+<script type="module" src="js/firebase-init.js"></script>
+</head>
+<body>
+
+<!-- ===== APP LOADING SCREEN ===== -->
+<div id="app-loading" class="app-loading">
+  <div class="loading-cross">✦</div>
+  <p>Praise Sanctuary AG</p>
+</div>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="auth-screen" class="auth-screen" style="display:none">
+  <!-- Left Panel -->
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="brand-cross">✦</div>
+      <div class="brand-name">
+        <h1>Praise Sanctuary</h1>
+        <span>Assemblies of God · Kwamo, Ghana</span>
+      </div>
+    </div>
+    <div class="auth-quote">
+      <blockquote>"For where two or three gather in my name, there am I with them."</blockquote>
+      <cite>Matthew 18:20</cite>
+    </div>
+    <div class="auth-info-cards">
+      <div class="info-card">
+        <span class="info-icon">🔥</span>
+        <div><strong>Firebase Powered</strong><p>Real-time sync · Secure auth</p></div>
+      </div>
+      <div class="info-card">
+        <span class="info-icon">💰</span>
+        <div><strong>Ghana Payments</strong><p>MTN MoMo · Bank · Cash</p></div>
+      </div>
+      <div class="info-card">
+        <span class="info-icon">🏛️</span>
+        <div><strong>12 Departments</strong><p>Full departmental management</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="showTab('login')">Sign In</button>
+        <button class="auth-tab" onclick="showTab('register')">Register</button>
+      </div>
+
+      <!-- Login -->
+      <div id="login-form" class="auth-form">
+        <h2>Welcome Back</h2>
+        <p class="form-subtitle">Sign in to manage your church</p>
+        <div id="login-error" class="form-error" style="display:none"></div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-icon-wrap">
+            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+            <button class="toggle-pass" onclick="togglePass('login-password')">👁</button>
+          </div>
+        </div>
+        <div class="form-actions-row">
+          <label class="checkbox-label"><input type="checkbox" id="remember-me"> Remember me</label>
+          <button class="link-btn" onclick="showTab('reset')">Forgot password?</button>
+        </div>
+        <button class="btn-primary" onclick="handleLogin()" id="login-btn"><span>Sign In</span></button>
+        <div class="divider"><span>or</span></div>
+        <p class="register-prompt">New here? <button class="link-btn" onclick="showTab('register')">Create account</button></p>
+      </div>
+
+      <!-- Register -->
+      <div id="register-form" class="auth-form" style="display:none">
+        <h2>Create Account</h2>
+        <p class="form-subtitle">Join Praise Sanctuary AG's platform</p>
+        <div id="register-error" class="form-error" style="display:none"></div>
+        <div id="register-success" class="form-success" style="display:none"></div>
+        <div class="form-row">
+          <div class="form-group"><label>First Name *</label><input type="text" id="reg-firstname" placeholder="Kwame"></div>
+          <div class="form-group"><label>Last Name *</label><input type="text" id="reg-lastname" placeholder="Asante"></div>
+        </div>
+        <div class="form-group"><label>Email Address *</label><input type="email" id="reg-email" placeholder="kwame@example.com"></div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <div class="phone-wrap">
+            <span class="phone-prefix">🇬🇭 +233</span>
+            <input type="tel" id="reg-phone" placeholder="24 123 4567">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password *</label>
+          <div class="input-icon-wrap">
+            <input type="password" id="reg-password" placeholder="Min. 8 characters">
+            <button class="toggle-pass" onclick="togglePass('reg-password')">👁</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Department (optional)</label>
+          <select id="reg-department">
+            <option value="">Select department</option>
+            <option>Pastoral Care</option><option>Youth Ministry</option><option>Children's Ministry</option>
+            <option>Women's Fellowship</option><option>Men's Fellowship</option><option>Choir / Music Ministry</option>
+            <option>Ushering Department</option><option>Media / Technical Team</option><option>Evangelism Team</option>
+            <option>Prayer Ministry</option><option>Finance Committee</option><option>Facility Management</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="handleRegister()" id="register-btn"><span>Create Account</span></button>
+        <p class="register-prompt" style="margin-top:16px">Already registered? <button class="link-btn" onclick="showTab('login')">Sign in</button></p>
+      </div>
+
+      <!-- Reset Password -->
+      <div id="reset-form" class="auth-form" style="display:none">
+        <button class="back-btn" onclick="showTab('login')">← Back to sign in</button>
+        <h2>Reset Password</h2>
+        <p class="form-subtitle">We'll send a reset link to your email</p>
+        <div id="reset-error" class="form-error" style="display:none"></div>
+        <div id="reset-success" class="form-success" style="display:none"></div>
+        <div class="form-group"><label>Email Address</label><input type="email" id="reset-email" placeholder="your@email.com"></div>
+        <button class="btn-primary" onclick="handleReset()" id="reset-btn"><span>Send Reset Link</span></button>
+      </div>
+    </div>
+    <p class="auth-footer">
+      Praise Sanctuary AG · Kwamo, Ghana<br>
+      <span>Powered by Firebase · v1.0</span>
+    </p>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="main-app" style="display:none;flex-direction:row">
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <span class="sidebar-cross">✦</span>
+        <div>
+          <strong>Praise Sanctuary</strong>
+          <small>AG · Kwamo</small>
+        </div>
+      </div>
+      <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar-sidebar">?</div>
+      <div>
+        <strong id="sidebar-name">Loading…</strong>
+        <span class="user-role-badge" id="sidebar-role">member</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="#" class="nav-item active" onclick="navigateTo('dashboard')"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a href="#" class="nav-item" onclick="navigateTo('members')"><span class="nav-icon">👥</span> Members</a>
+      <a href="#" class="nav-item" onclick="navigateTo('attendance')"><span class="nav-icon">✅</span> Attendance</a>
+      <a href="#" class="nav-item" onclick="navigateTo('events')"><span class="nav-icon">📅</span> Events</a>
+
+      <div class="nav-section-label">Finance</div>
+      <a href="#" class="nav-item" onclick="navigateTo('offerings')"><span class="nav-icon">🙏</span> Offerings & Tithes</a>
+      <a href="#" class="nav-item" onclick="navigateTo('expenses')"><span class="nav-icon">📋</span> Expenses</a>
+      <a href="#" class="nav-item" onclick="navigateTo('reports')"><span class="nav-icon">📊</span> Reports</a>
+
+      <div class="nav-section-label">Church</div>
+      <a href="#" class="nav-item" onclick="navigateTo('departments')"><span class="nav-icon">🏛️</span> Departments</a>
+      <a href="#" class="nav-item" onclick="navigateTo('gallery')"><span class="nav-icon">🖼️</span> Gallery</a>
+      <a href="#" class="nav-item" onclick="navigateTo('sermons')"><span class="nav-icon">📖</span> Sermons</a>
+
+      <div class="nav-section-label admin-only" style="display:none">Admin</div>
+      <a href="#" class="nav-item admin-only" style="display:none" onclick="navigateTo('admin-users')"><span class="nav-icon">⚙️</span> User Management</a>
+      <a href="#" class="nav-item admin-only" style="display:none" onclick="navigateTo('settings')"><span class="nav-icon">🔧</span> Settings</a>
+
+      <div class="nav-section-label">Links</div>
+      <a href="public-gallery.html" target="_blank" class="nav-item"><span class="nav-icon">🌍</span> Public Gallery</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="signout-btn" onclick="handleSignOut()"><span>↩</span> Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- Main Content Area -->
+  <div class="main-content" id="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <div class="breadcrumb" id="breadcrumb">Dashboard</div>
+      </div>
+      <div class="header-right">
+        <div class="header-date" id="header-date"></div>
+        <div class="header-user" onclick="navigateTo('settings')">
+          <div class="user-avatar-sm" id="user-avatar-header">?</div>
+          <span id="header-username">…</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content" id="page-content"></main>
+  </div>
+</div>
+
+<!-- Modals -->
+<div id="modal-overlay" class="modal-overlay" style="display:none" onclick="closeModal()"></div>
+<div id="modal-container" class="modal-container" style="display:none"></div>
+
+<!-- Toasts -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ===== CLASSIC SCRIPTS (loaded after Firebase ES module) ===== -->
+<script>
+  // Wait for Firebase ES module to expose globals, then load the rest
+  function waitForFirebase(cb, tries = 0) {
+    if (window.fsDb && window.fbAuth) {
+      cb();
+    } else if (tries < 50) {
+      setTimeout(() => waitForFirebase(cb, tries + 1), 100);
+    } else {
+      document.getElementById('app-loading').innerHTML =
+        '<div style="color:#FFCC00;font-size:16px;text-align:center;padding:20px">⚠️ Firebase failed to load.<br>Please check your config in js/firebase-init.js</div>';
+    }
+  }
+
+  function loadScripts() {
+    const scripts = [
+      'js/firebase-client.js',
+      'js/auth.js',
+      'js/app.js',
+      'js/pages/dashboard.js',
+      'js/pages/members.js',
+      'js/pages/offerings.js',
+      'js/pages/all-pages.js'
+    ];
+
+    let i = 0;
+    function loadNext() {
+      if (i >= scripts.length) {
+        // All scripts loaded — start the app
+        checkSession();
+        registerSW();
+        return;
+      }
+      const s   = document.createElement('script');
+      s.src     = scripts[i++];
+      s.onload  = loadNext;
+      s.onerror = () => console.error('Failed to load:', s.src);
+      document.body.appendChild(s);
+    }
+    loadNext();
+  }
+
+  waitForFirebase(loadScripts);
+</script>
+
+<script>
+// ===== PWA Service Worker =====
+function registerSW() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+      .then(r => console.log('SW registered:', r.scope))
+      .catch(e => console.warn('SW failed:', e));
+
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (e.data?.type === 'SYNC_TRANSACTIONS') syncOfflineQueue();
+    });
+  }
+}
+
+// ===== Offline banner =====
+function updateOnlineStatus() {
+  const existing = document.getElementById('offline-banner');
+  if (!navigator.onLine) {
+    if (!existing) {
+      const b = document.createElement('div');
+      b.id = 'offline-banner';
+      b.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#D97706;color:white;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:500;box-shadow:0 4px 12px rgba(0,0,0,0.2)';
+      b.textContent = '📴 Offline — cash recording still works. Data syncs on reconnect.';
+      document.body.appendChild(b);
+    }
+  } else {
+    if (existing) existing.remove();
+    if (typeof syncOfflineQueue === 'function') syncOfflineQueue();
+  }
+}
+
+// ===== Sync offline cash queue to Firestore =====
+async function syncOfflineQueue() {
+  if (typeof offlineQueue === 'undefined') return;
+  const queue = offlineQueue.get();
+  if (!queue.length) return;
+  showToast(`Syncing ${queue.length} offline transaction(s)…`, 'info');
+  let synced = 0;
+  for (const item of queue) {
+    const { offlineId, queuedAt, ...txData } = item;
+    try {
+      await DB.add('transactions', txData);
+      offlineQueue.remove(offlineId);
+      synced++;
+    } catch (e) {
+      console.error('Sync failed:', offlineId, e);
+    }
+  }
+  if (synced) {
+    showToast(`✓ ${synced} transaction(s) synced!`, 'success');
+    if (document.getElementById('offerings-table')) loadOfferingsTable();
+  }
+}
+
+window.addEventListener('online',  updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+</script>
+
+</body>
+</html>

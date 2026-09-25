@@ -3,14 +3,19 @@
 //  Firebase Edition — v1.0
 // ===================================================
 
-const CACHE_NAME   = 'psag-firebase-v1';
-const STATIC_CACHE = 'psag-static-v1';
+// Bump the version whenever cached files change so visitors get the update
+const STATIC_CACHE = 'psag-static-v2';
 
 // Files to cache for offline use — matches the actual Firebase file structure
 const STATIC_FILES = [
   '/',
   '/index.html',
+  '/app.html',
   '/public-gallery.html',
+  '/styles/site.css',
+  '/js/site/content.js',
+  '/js/site/site.js',
+  '/js/site/live.js',
   '/styles/main.css',
   '/styles/auth.css',
   '/js/firebase-init.js',

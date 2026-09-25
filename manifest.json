@@ -1,7 +1,7 @@
 {
-  "name": "Praise Sanctuary AG — Church Management",
+  "name": "Praise Sanctuary AG",
   "short_name": "Praise Sanctuary",
-  "description": "Church Management System for Assemblies of God Praise Sanctuary, Kwamo, Ghana",
+  "description": "Assemblies of God Praise Sanctuary, Kwamo, Ghana. Service times, sermons, events, giving and prayer.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#4A1010",
@@ -15,17 +15,25 @@
       "purpose": "any"
     }
   ],
-  "categories": ["productivity", "utilities"],
+  "categories": [
+    "lifestyle",
+    "education"
+  ],
   "shortcuts": [
     {
-      "name": "Record Offering",
-      "url": "/#offerings",
-      "description": "Quickly record an offering or tithe"
+      "name": "Give",
+      "url": "/#give",
+      "description": "Give with MTN MoMo"
     },
     {
-      "name": "Members",
-      "url": "/#members",
-      "description": "View member directory"
+      "name": "Prayer request",
+      "url": "/#prayer",
+      "description": "Send a prayer request"
+    },
+    {
+      "name": "Staff portal",
+      "url": "/app.html",
+      "description": "Church management for staff"
     }
   ]
 }

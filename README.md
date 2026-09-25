@@ -14,6 +14,20 @@
 | **Deploy** | GitHub → push to `main` → auto-live in ~60 seconds |
 | **Total setup time** | ~25 minutes |
 
+# The public website
+
+The homepage (index.html) is now the church's public website. The staff management system has moved to app.html (also reachable at /app).
+
+To change what the website says, edit one file: js/site/content.js. Service times, the pastors, ministries, giving details, FAQs and verses all live there. Search it for CONFIRM to find details that still need checking before launch.
+
+Sermons, events and gallery photos published in the staff portal appear on the website automatically. If none are published yet, the website uses anything listed in content.js, or shows a friendly "coming soon" message.
+
+Prayer requests sent from the website are saved in Firestore under prayerRequests with source set to website.
+
+Photos go in assets/images/. See the README in that folder.
+
+Visitor features: next service countdown with a live badge during service, add to calendar, dark mode, a larger text button for easier reading, MoMo number copy and *170# dial button, map and directions, WhatsApp chat button (once a number is added), installable on phones, and works offline.
+
 ---
 
 ## 📋 Setup Checklist
@@ -356,7 +370,8 @@ Storage rules (`storage.rules`) enforce:
 ```
 praise-sanctuary-cms/
 │
-├── index.html                ← Main app (login + all pages)
+├── index.html                ← Public church website (homepage)
+├── app.html                  ← Staff management system (login + all pages)
 ├── public-gallery.html       ← Public gallery (no login required)
 ├── manifest.json             ← PWA manifest (install as mobile app)
 ├── sw.js                     ← Service worker (offline support)

@@ -103,3 +103,6 @@ window.fbGetDownloadURL = getDownloadURL;
 window.fbDeleteObject = deleteObject;
 
 console.log('🔥 Firebase initialised — Praise Sanctuary AG');
+
+// ES module exports, for the public website and gallery
+export { app, fbAuth, fsDb, fbStorage };

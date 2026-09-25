@@ -25,6 +25,17 @@ service cloud.firestore {
           in ['admin', 'pastor', 'department_head'];
     }
 
+    function isValidWebsitePrayer() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'contact', 'request', 'status', 'source', 'createdAt'])
+        && d.request is string && d.request.size() > 0 && d.request.size() <= 2000
+        && d.name is string && d.name.size() <= 100
+        && d.contact is string && d.contact.size() <= 150
+        && d.status == 'active'
+        && d.source == 'website'
+        && d.createdAt is string && d.createdAt.size() <= 30;
+    }
+
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
     }
@@ -52,8 +63,9 @@ service cloud.firestore {
     }
 
     // ── events ────────────────────────────────────────
+    // Public website shows events marked isPublic
     match /events/{eventId} {
-      allow read:   if isAuthenticated();
+      allow read:   if isAuthenticated() || resource.data.isPublic == true;
       allow create: if isDeptHeadOrAbove();
       allow update: if isDeptHeadOrAbove();
       allow delete: if isPastorOrAbove();
@@ -91,16 +103,18 @@ service cloud.firestore {
     }
 
     // ── prayerRequests ────────────────────────────────
+    // Visitors can submit from the website form, but only in this exact shape
     match /prayerRequests/{reqId} {
       allow read:   if isAuthenticated();
-      allow create: if isAuthenticated();
+      allow create: if isAuthenticated() || isValidWebsitePrayer();
       allow update: if isDeptHeadOrAbove();
       allow delete: if isPastorOrAbove();
     }
 
     // ── sermons ───────────────────────────────────────
+    // Sermons are public so the website can list them
     match /sermons/{sermonId} {
-      allow read:   if isAuthenticated();
+      allow read:   if true;
       allow create: if isDeptHeadOrAbove();
       allow update: if isDeptHeadOrAbove();
       allow delete: if isPastorOrAbove();
